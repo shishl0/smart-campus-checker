@@ -59,7 +59,7 @@ The end time is computed: `end = start + duration`.
 | 3 | room is blocked | `BLOCKED` | Unavailable | `This room is blocked and cannot be booked.` |
 | 4 | `end` is after 24:00 | `AFTER_MIDNIGHT` | Check your input | `The booking must end by 24:00 on the same day.` |
 | 5 | `start` is not after 09:00 | `PAST_START` | Check your input | `Start time must be after the current time (09:00).` |
-| 6 | `duration` is more than 120 | `DURATION_TOO_LONG` | Check your input | `A booking can last at most 120 minutes (you entered N).` |
+| 6 | `duration` is more than 120 | `DURATION_TOO_LONG` | Check your input | `A booking can last at most 120 minutes. You entered N minutes (X minute(s) too long). Enter 120 minutes or less.` (X = N - 120; "1 minute" for one, "X minutes" otherwise) |
 | 7 | `[start, end)` overlaps an existing booking | `OVERLAP` | Unavailable | `Overlaps an existing booking (10:00-11:00).` |
 | 8 | none of the above | `OK` | Available | `Aral Seminar Room is free from HH:MM to HH:MM (N minutes).` |
 

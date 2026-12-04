@@ -45,7 +45,7 @@ describe('duration limit: 120 is allowed, 121 is too long (AC2)', () => {
 
   it('singular form only for exactly one minute over', () => {
     expect(ask('12:00', '121').message).toContain('(1 minute too long)');
-    expect(ask('12:00', '121').message).not.toContain('1 minutes');
+    expect(ask('12:00', '121').message).not.toContain('(1 minutes'); // not '1 minutes': that is a substring of '121 minutes'
   });
 });
 
