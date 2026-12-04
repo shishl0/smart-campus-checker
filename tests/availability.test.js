@@ -164,7 +164,7 @@ describe('AC5 - Available / Unavailable only; the booking data is never changed'
 });
 
 describe('AC6 support - live hints and formats used by the page', () => {
-  it('validateInterval() returns null for a valid interval and the same messages as the result box otherwise', () => {
+  it('validateInterval() returns null for a valid interval and the engine\'s own reasons otherwise (the page text for too-long is built in decision.js)', () => {
     expect(validateInterval(660, 720)).toBeNull();
     expect(validateInterval(750, 720).reason).toBe('End time must be after start time.');
     expect(validateInterval(540, 570).reason).toBe('Start time must be after the current time (09:00).');

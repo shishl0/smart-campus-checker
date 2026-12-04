@@ -17,7 +17,7 @@ npm run dev          # page at http://localhost:5174 (long-running; stop with Ct
 ## Tests
 
 ```bash
-npm test             # Vitest: 3 files, pure modules, no browser needed
+npm test             # Vitest: 4 files, pure modules, no browser needed
 npm run ui-check     # the same case table in real Chrome at 1100 px and 390 px (dev server must be running)
 ```
 

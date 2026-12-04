@@ -18,7 +18,9 @@ const UNAVAILABLE = new Set(['BLOCKED', 'OVERLAP']);
 
 // Issue #1: a student who types too many minutes is told the limit, the entered value with its unit,
 // how far over the limit it is and what to do. Only the TEXT changes; the decision (code, available, kind) does not.
-export function tooLongMessage(duration) {
+// Private on purpose (review R4): it has no guard of its own. decide() calls it only with a whole number from
+// validation.js that the engine already found too long and that still ends by 24:00, i.e. 121..899.
+function tooLongMessage(duration) {
   const over = duration - MAX_DURATION;
   return (
     'A booking can last at most ' + MAX_DURATION + ' minutes. You entered ' + duration + ' minutes (' +
@@ -42,6 +44,8 @@ export function decide(input, room) {
       message: room.name + ' is free from ' + formatTime(v.start) + ' to ' + formatTime(v.end) + ' (' + v.duration + ' minutes).',
     };
   }
+  // The engine's own reason for 'too-long' ("... (you entered 121).") is replaced ON PURPOSE: availability.js is frozen
+  // (sha256 test) and issue #1 changes only this text. Every other rule keeps the engine's reason (review R1).
   const message = code === 'DURATION_TOO_LONG' ? tooLongMessage(v.duration) : r.reason;
   return { available: false, code, kind: UNAVAILABLE.has(code) ? 'Unavailable' : 'Check your input', message };
 }
