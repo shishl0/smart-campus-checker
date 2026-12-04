@@ -80,7 +80,7 @@
     "available": false,
     "code": "DURATION_TOO_LONG",
     "kind": "Check your input",
-    "message": "A booking can last at most 120 minutes (you entered 121)."
+    "message": "A booking can last at most 120 minutes. You entered 121 minutes (1 minute too long). Enter 120 minutes or less."
    }
   },
   {
@@ -492,7 +492,7 @@
     "available": false,
     "code": "DURATION_TOO_LONG",
     "kind": "Check your input",
-    "message": "A booking can last at most 120 minutes (you entered 150)."
+    "message": "A booking can last at most 120 minutes. You entered 150 minutes (30 minutes too long). Enter 120 minutes or less."
    }
   },
   {
