@@ -46,6 +46,9 @@ async function runOne(page, input) {
   for (let i = 0; i < 40; i++) { const a = await readAnswer(page); if (a && a.code) return a; await sleep(100); }
   return null;
 }
+// Issue #1: the live hint under the fields must show the same text as the result box (empty form: the rules text, not checked here)
+const HINT_VALID = 'Times look valid. Press "Check availability".';
+const readHint = (page) => page.$eval('#hint', (el) => el.textContent.trim());
 const same = (a, b) => a && a.available === b.available && a.code === b.code && a.kind === b.kind && a.message === b.message;
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new' });
@@ -73,6 +76,11 @@ for (const width of widths) {
         observed = await runOne(page, t.input);
         ok = same(observed, t.expected);
         if (!ok) note = ' observed ' + JSON.stringify(observed) + ' | expected ' + JSON.stringify(t.expected);
+        if (t.input.start.trim() !== '' || t.input.duration.trim() !== '') {
+          const hint = await readHint(page);
+          const wantHint = t.expected.available ? HINT_VALID : t.expected.message;
+          if (hint !== wantHint) { ok = false; note += ' [live hint ' + JSON.stringify(hint) + ' != ' + JSON.stringify(wantHint) + ']'; }
+        }
       }
       if (await page.evaluate(() => window.__xss !== undefined || document.querySelectorAll('#result img, #result script, #result iframe').length > 0)) { ok = false; note += ' [markup became live]'; }
       if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)) { ok = false; note += ' [horizontal scroll]'; }

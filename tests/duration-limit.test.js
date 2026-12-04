@@ -31,9 +31,11 @@ describe('duration limit: 120 is allowed, 121 is too long (AC2)', () => {
   it('the message always carries the four facts (limit, unit, excess, action)', () => {
     for (const d of [121, 122, 150, 300]) {
       const m = ask('12:00', String(d)).message; // start after 09:00 and the end before 24:00, otherwise another rule answers first
+      const over = d - 120;
       expect(m, String(d)).toContain('at most 120 minutes');
       expect(m, String(d)).toContain(`You entered ${d} minutes`);
-      expect(m, String(d)).toContain(`${d - 120} minute`);
+      // the whole phrase with the bracket: a bare `${over} minute` is already inside "121 minutes" / "122 minutes" (review finding R2)
+      expect(m, String(d)).toContain(`(${over} minute${over === 1 ? '' : 's'} too long)`);
       expect(m, String(d)).toContain('Enter 120 minutes or less.');
     }
   });
@@ -43,9 +45,30 @@ describe('duration limit: 120 is allowed, 121 is too long (AC2)', () => {
     expect(ask('09:30', '150').message).toContain('(30 minutes too long)');
   });
 
+  it('plural form also for 11, 21 and 31 minutes over (only exactly 1 is singular)', () => {
+    expect(ask('12:00', '131').message).toContain('(11 minutes too long)');
+    expect(ask('12:00', '141').message).toContain('(21 minutes too long)');
+    expect(ask('12:00', '151').message).toContain('(31 minutes too long)');
+  });
+
   it('singular form only for exactly one minute over', () => {
     expect(ask('12:00', '121').message).toContain('(1 minute too long)');
     expect(ask('12:00', '121').message).not.toContain('(1 minutes'); // not '1 minutes': that is a substring of '121 minutes'
+  });
+
+  it('the message is built from the parsed number, not from the typed text (spaces, leading zeros)', () => {
+    expect(ask('12:00', ' 0121 ').message).toBe(MESSAGE_121);
+    expect(ask('12:00', '00121').message).toBe(MESSAGE_121);
+  });
+
+  it('every duration that can reach this rule (121..899) gives one sentence made only of letters, digits and . ( )', () => {
+    // 09:01 + 899 = 24:00: the longest request for which no other rule answers first (900 and more -> AFTER_MIDNIGHT)
+    for (let d = 121; d <= 899; d++) {
+      const r = ask('09:01', String(d));
+      expect(r.code, String(d)).toBe('DURATION_TOO_LONG');
+      expect(r.message, String(d)).toMatch(/^[A-Za-z0-9 .()]+$/); // no markup characters can come from the typed text
+      expect(r.message, String(d)).toContain(`You entered ${d} minutes (${d - 120} minute`);
+    }
   });
 });
 
@@ -67,6 +90,11 @@ describe('neighbours of the change stay exactly as before', () => {
   it('blocked beats too long; too long beats overlap (rule order unchanged)', () => {
     expect(ask('12:00', '121', true).code).toBe('BLOCKED');
     expect(ask('10:30', '150').code).toBe('DURATION_TOO_LONG');
+  });
+  it('the new text is used ONLY for DURATION_TOO_LONG: other rules keep their own messages, even with a duration over 120', () => {
+    expect(ask('12:00', '150', true)).toEqual({ available: false, code: 'BLOCKED', kind: 'Unavailable', message: 'This room is blocked and cannot be booked.' });
+    expect(ask('23:00', '150')).toEqual({ available: false, code: 'AFTER_MIDNIGHT', kind: 'Check your input', message: 'The booking must end by 24:00 on the same day.' });
+    expect(ask('08:00', '150')).toEqual({ available: false, code: 'PAST_START', kind: 'Check your input', message: 'Start time must be after the current time (09:00).' });
   });
   it('a request never changes the bookings (frozen room, repeated checks give the same answer)', () => {
     const r = room();
