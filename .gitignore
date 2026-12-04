@@ -1,0 +1,19 @@
+# dependencies and generated files
+node_modules/
+dist/
+coverage/
+.vite/
+*.log
+npm-debug.log*
+
+# secrets and local configuration (this project has none; keep it that way)
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

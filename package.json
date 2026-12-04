@@ -1,0 +1,17 @@
+{
+  "name": "smart-campus-checker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Smart Campus Room Availability Checker - one fictional room, start time + duration, fictional bookings (code-based, no backend)",
+  "scripts": {
+    "dev": "vite --port 5174 --strictPort",
+    "test": "vitest run",
+    "ui-check": "node scripts/ui_check.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.16.0",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.0"
+  }
+}

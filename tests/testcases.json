@@ -1,0 +1,559 @@
+{
+ "fixture": {
+  "room": "R101 Aral Seminar Room",
+  "now": "09:00",
+  "bookings": [
+   "10:00-11:00"
+  ],
+  "blockedDefault": false
+ },
+ "required": [
+  {
+   "id": "T1",
+   "description": "valid free interval -> Available",
+   "input": {
+    "start": "12:00",
+    "duration": "60",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 12:00 to 13:00 (60 minutes)."
+   }
+  },
+  {
+   "id": "T2",
+   "description": "overlap with the existing 10:00-11:00 booking -> Unavailable",
+   "input": {
+    "start": "10:30",
+    "duration": "60",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "OVERLAP",
+    "kind": "Unavailable",
+    "message": "Overlaps an existing booking (10:00-11:00)."
+   }
+  },
+  {
+   "id": "T3",
+   "description": "blocked room -> Unavailable",
+   "input": {
+    "start": "12:00",
+    "duration": "60",
+    "blocked": true
+   },
+   "expected": {
+    "available": false,
+    "code": "BLOCKED",
+    "kind": "Unavailable",
+    "message": "This room is blocked and cannot be booked."
+   }
+  },
+  {
+   "id": "T4",
+   "description": "duration = 0 -> validation error",
+   "input": {
+    "start": "12:00",
+    "duration": "0",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_DURATION",
+    "kind": "Check your input",
+    "message": "Duration must be a whole number of minutes greater than zero (at most 120)."
+   }
+  },
+  {
+   "id": "T5",
+   "description": "duration = 121 minutes -> validation error",
+   "input": {
+    "start": "12:00",
+    "duration": "121",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "DURATION_TOO_LONG",
+    "kind": "Check your input",
+    "message": "A booking can last at most 120 minutes (you entered 121)."
+   }
+  },
+  {
+   "id": "T6",
+   "description": "past start time (08:30) -> validation error",
+   "input": {
+    "start": "08:30",
+    "duration": "30",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "PAST_START",
+    "kind": "Check your input",
+    "message": "Start time must be after the current time (09:00)."
+   }
+  },
+  {
+   "id": "T7",
+   "description": "adjacent non-overlapping interval (starts when 10:00-11:00 ends) -> Available",
+   "input": {
+    "start": "11:00",
+    "duration": "60",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 11:00 to 12:00 (60 minutes)."
+   }
+  },
+  {
+   "id": "T8",
+   "description": "booking data unchanged after checks (T1-T7 run in order, then the bookings are read again)",
+   "type": "state",
+   "steps": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7"
+   ],
+   "expected": {
+    "bookings": [
+     "10:00-11:00"
+    ],
+    "blocked": false
+   }
+  }
+ ],
+ "extra": [
+  {
+   "id": "E1",
+   "description": "boundary: start one minute after now",
+   "input": {
+    "start": "09:01",
+    "duration": "30",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 09:01 to 09:31 (30 minutes)."
+   }
+  },
+  {
+   "id": "E2",
+   "description": "boundary: start exactly now (09:00) is not in the future",
+   "input": {
+    "start": "09:00",
+    "duration": "30",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "PAST_START",
+    "kind": "Check your input",
+    "message": "Start time must be after the current time (09:00)."
+   }
+  },
+  {
+   "id": "E3",
+   "description": "boundary: duration exactly 120",
+   "input": {
+    "start": "12:00",
+    "duration": "120",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 12:00 to 14:00 (120 minutes)."
+   }
+  },
+  {
+   "id": "E4",
+   "description": "ends after 24:00",
+   "input": {
+    "start": "23:30",
+    "duration": "60",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "AFTER_MIDNIGHT",
+    "kind": "Check your input",
+    "message": "The booking must end by 24:00 on the same day."
+   }
+  },
+  {
+   "id": "E5",
+   "description": "boundary: ends exactly at 24:00",
+   "input": {
+    "start": "23:00",
+    "duration": "60",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 23:00 to 24:00 (60 minutes)."
+   }
+  },
+  {
+   "id": "E6",
+   "description": "start is text",
+   "input": {
+    "start": "abc",
+    "duration": "30",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_START",
+    "kind": "Check your input",
+    "message": "Enter the start time as HH:MM, for example 14:30."
+   }
+  },
+  {
+   "id": "E7",
+   "description": "start is empty",
+   "input": {
+    "start": "",
+    "duration": "30",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_START",
+    "kind": "Check your input",
+    "message": "Enter the start time as HH:MM, for example 14:30."
+   }
+  },
+  {
+   "id": "E8",
+   "description": "start hour 25 (inherited rule: ends up after 24:00)",
+   "input": {
+    "start": "25:00",
+    "duration": "30",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "AFTER_MIDNIGHT",
+    "kind": "Check your input",
+    "message": "The booking must end by 24:00 on the same day."
+   }
+  },
+  {
+   "id": "E9",
+   "description": "duration is empty",
+   "input": {
+    "start": "12:00",
+    "duration": "",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_DURATION",
+    "kind": "Check your input",
+    "message": "Duration must be a whole number of minutes greater than zero (at most 120)."
+   }
+  },
+  {
+   "id": "E10",
+   "description": "duration is not whole (1.5)",
+   "input": {
+    "start": "12:00",
+    "duration": "1.5",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_DURATION",
+    "kind": "Check your input",
+    "message": "Duration must be a whole number of minutes greater than zero (at most 120)."
+   }
+  },
+  {
+   "id": "E11",
+   "description": "duration is negative (-5)",
+   "input": {
+    "start": "12:00",
+    "duration": "-5",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_DURATION",
+    "kind": "Check your input",
+    "message": "Duration must be a whole number of minutes greater than zero (at most 120)."
+   }
+  },
+  {
+   "id": "E12",
+   "description": "duration with trailing text (60abc)",
+   "input": {
+    "start": "12:00",
+    "duration": "60abc",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_DURATION",
+    "kind": "Check your input",
+    "message": "Duration must be a whole number of minutes greater than zero (at most 120)."
+   }
+  },
+  {
+   "id": "E13",
+   "description": "duration in exponent notation (1e2)",
+   "input": {
+    "start": "12:00",
+    "duration": "1e2",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_DURATION",
+    "kind": "Check your input",
+    "message": "Duration must be a whole number of minutes greater than zero (at most 120)."
+   }
+  },
+  {
+   "id": "E14",
+   "description": "adjacent before the booking (09:30-10:00)",
+   "input": {
+    "start": "09:30",
+    "duration": "30",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 09:30 to 10:00 (30 minutes)."
+   }
+  },
+  {
+   "id": "E15",
+   "description": "blocked room wins over a range error (121 min)",
+   "input": {
+    "start": "12:00",
+    "duration": "121",
+    "blocked": true
+   },
+   "expected": {
+    "available": false,
+    "code": "BLOCKED",
+    "kind": "Unavailable",
+    "message": "This room is blocked and cannot be booked."
+   }
+  },
+  {
+   "id": "E16",
+   "description": "unreadable start wins over blocked room",
+   "input": {
+    "start": "abc",
+    "duration": "30",
+    "blocked": true
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_START",
+    "kind": "Check your input",
+    "message": "Enter the start time as HH:MM, for example 14:30."
+   }
+  },
+  {
+   "id": "E17",
+   "description": "spaces around the values are trimmed",
+   "input": {
+    "start": "  12:00 ",
+    "duration": " 60 ",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 12:00 to 13:00 (60 minutes)."
+   }
+  },
+  {
+   "id": "E18",
+   "description": "markup typed into duration is rejected and never echoed",
+   "input": {
+    "start": "12:00",
+    "duration": "<img src=x onerror=alert(1)>",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "INVALID_DURATION",
+    "kind": "Check your input",
+    "message": "Duration must be a whole number of minutes greater than zero (at most 120)."
+   }
+  },
+  {
+   "id": "E19",
+   "description": "leading zeros in duration (060)",
+   "input": {
+    "start": "12:00",
+    "duration": "060",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 12:00 to 13:00 (60 minutes)."
+   }
+  },
+  {
+   "id": "E20",
+   "description": "non-breaking spaces (U+00A0) around both values are trimmed (found by AI review F1)",
+   "input": {
+    "start": " 12:00 ",
+    "duration": " 60 ",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 12:00 to 13:00 (60 minutes)."
+   }
+  },
+  {
+   "id": "E21",
+   "description": "em space, BOM and line separator around the values are trimmed (F1)",
+   "input": {
+    "start": " ﻿12:00",
+    "duration": "60 ",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 12:00 to 13:00 (60 minutes)."
+   }
+  },
+  {
+   "id": "E22",
+   "description": "precedence: start in the past beats nothing else (08:00 + 500 min)",
+   "input": {
+    "start": "08:00",
+    "duration": "500",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "PAST_START",
+    "kind": "Check your input",
+    "message": "Start time must be after the current time (09:00)."
+   }
+  },
+  {
+   "id": "E23",
+   "description": "precedence: ends after 24:00 beats too long (23:00 + 200 min)",
+   "input": {
+    "start": "23:00",
+    "duration": "200",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "AFTER_MIDNIGHT",
+    "kind": "Check your input",
+    "message": "The booking must end by 24:00 on the same day."
+   }
+  },
+  {
+   "id": "E24",
+   "description": "too long, otherwise fine (09:30 + 150 min)",
+   "input": {
+    "start": "09:30",
+    "duration": "150",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "DURATION_TOO_LONG",
+    "kind": "Check your input",
+    "message": "A booking can last at most 120 minutes (you entered 150)."
+   }
+  },
+  {
+   "id": "E25",
+   "description": "overlap: starts before the booking (09:30 + 60 min)",
+   "input": {
+    "start": "09:30",
+    "duration": "60",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "OVERLAP",
+    "kind": "Unavailable",
+    "message": "Overlaps an existing booking (10:00-11:00)."
+   }
+  },
+  {
+   "id": "E26",
+   "description": "overlap: inside the booking (10:15 + 15 min)",
+   "input": {
+    "start": "10:15",
+    "duration": "15",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "OVERLAP",
+    "kind": "Unavailable",
+    "message": "Overlaps an existing booking (10:00-11:00)."
+   }
+  },
+  {
+   "id": "E27",
+   "description": "overlap: last minute of the booking (10:59 + 1 min)",
+   "input": {
+    "start": "10:59",
+    "duration": "1",
+    "blocked": false
+   },
+   "expected": {
+    "available": false,
+    "code": "OVERLAP",
+    "kind": "Unavailable",
+    "message": "Overlaps an existing booking (10:00-11:00)."
+   }
+  },
+  {
+   "id": "E28",
+   "description": "touching before: 09:59 + 1 min ends exactly when the booking starts",
+   "input": {
+    "start": "09:59",
+    "duration": "1",
+    "blocked": false
+   },
+   "expected": {
+    "available": true,
+    "code": "OK",
+    "kind": "Available",
+    "message": "Aral Seminar Room is free from 09:59 to 10:00 (1 minutes)."
+   }
+  }
+ ]
+}

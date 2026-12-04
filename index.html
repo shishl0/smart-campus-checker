@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Campus - Room Availability Checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Smart Campus Room Availability Checker</h1>
+    <p class="muted">Current time (fixed for this demo): <strong>09:00</strong>. All data is fictional.</p>
+
+    <section>
+      <h2 id="room-name">Aral Seminar Room (R101)</h2>
+      <label class="checkbox">
+        <input type="checkbox" id="blocked-toggle"> Room is blocked (demo switch)
+      </label>
+      <h3>Existing bookings</h3>
+      <ul id="booking-list"></ul>
+    </section>
+
+    <section>
+      <h3>Check a time</h3>
+      <div class="row">
+        <label>Start (HH:MM)
+          <input id="start" type="text" inputmode="numeric" placeholder="12:00" autocomplete="off">
+        </label>
+        <label>Duration (minutes)
+          <input id="duration" type="text" inputmode="numeric" placeholder="60" autocomplete="off">
+        </label>
+      </div>
+      <p id="hint" class="hint">Rules: start after 09:00, duration 1-120 minutes, same day (until 24:00).</p>
+      <button id="check-btn" type="button">Check availability</button>
+      <div id="result" role="status" aria-live="polite" data-state="idle" data-code="" data-available="">Enter a start time and a duration, then press the button.</div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
